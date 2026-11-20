@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ephemeris-pipeline"
+version = "0.1.0"
+description = "Workstream A — Planets & Moon Ephemeris Pipeline (JPL DE440s, ECLIPJ2000, SSB, SI units)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+dependencies = [
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+# Primary backend specified by Coordinator (typically installed via conda-forge;
+# pip installation may fail in standard CI environments, triggering Skyfield fallback).
+pykep = [
+    "pykep",
+]
+# Approved fallback backend with identical EphemerisBackend contract.
+skyfield = [
+    "skyfield>=1.48",
+]
+dev = [
+    "pytest>=8.0",
+    "skyfield>=1.48",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"

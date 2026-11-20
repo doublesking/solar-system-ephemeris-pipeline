@@ -1,0 +1,28 @@
+# SPICE kernels (downloaded at runtime / CI, NEVER committed to repository)
+kernels/
+*.bsp
+*.tls
+*.tpc
+*.ker
+
+# Python build & cache artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

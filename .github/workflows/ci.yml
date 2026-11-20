@@ -1,0 +1,42 @@
+name: Workstream A — Ephemeris Pipeline CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package (pykep preferred, Skyfield fallback)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          # Per Coordinator spec: attempt pykep first; allow transparent fallback to Skyfield on CI.
+          pip install pykep || echo "pykep pip install unavailable on CI; Skyfield fallback active."
+
+      - name: Cache JPL DE440s SPICE kernel
+        uses: actions/cache@v4
+        with:
+          path: kernels/de440s.bsp
+          key: naif-de440s-bsp-v1
+
+      - name: Download DE440s kernel if not cached
+        run: python scripts/download_kernels.py
+
+      - name: Run gatekeeper, unit, and DE440s integration tests
+        run: pytest
