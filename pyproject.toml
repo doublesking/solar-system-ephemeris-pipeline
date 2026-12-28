@@ -17,7 +17,7 @@ dependencies = [
 # Primary backend specified by Coordinator (typically installed via conda-forge;
 # pip installation may fail in standard CI environments, triggering Skyfield fallback).
 pykep = [
-    "pykep",
+    "pykep>=2,<3",
 ]
 # Approved fallback backend with identical EphemerisBackend contract.
 skyfield = [

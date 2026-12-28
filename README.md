@@ -42,7 +42,9 @@
 pip install -e ".[dev]"
 
 # （可选）若环境已配置 conda-forge，可安装 pykep 作为优先后端：
-# conda install -c conda-forge pykep
+# 此适配器使用 PyKEP 2.x 的 util 和 planet.spice 接口。
+# 3.x 改用了 utils 和 udpla。如无兼容版本，保留 Skyfield 即可。
+# conda install -c conda-forge 'pykep>=2,<3'
 
 # 2. 从 NAIF 下载并缓存 de440s.bsp 到 kernels/（已加入 .gitignore）
 python scripts/download_kernels.py

@@ -163,6 +163,17 @@ class TestBackendsAndFallback(unittest.TestCase):
         mock_sf.assert_called_once_with(kernel_path=self.fake_kernel_path)
         self.assertIs(backend, fake_sf_instance)
 
+    def test_incompatible_pykep_is_rejected_before_native_import(self) -> None:
+        with (
+            mock.patch("ephemeris_pipeline.backends.pykep_backend.metadata.version",
+                       return_value="3.1.0"),
+            mock.patch("ephemeris_pipeline.factory.SkyfieldBackend") as fallback,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "2.x API"):
+                create_backend(kernel_path=self.fake_kernel_path, allow_fallback=False)
+            self.assertIs(create_backend(kernel_path=self.fake_kernel_path), fallback.return_value)
+            fallback.assert_called_once_with(kernel_path=self.fake_kernel_path)
+
     def test_missing_kernel_raises_file_not_found(self) -> None:
         missing = Path(self._tmpdir.name) / "missing_de440s.bsp"
         with self.assertRaises(FileNotFoundError):

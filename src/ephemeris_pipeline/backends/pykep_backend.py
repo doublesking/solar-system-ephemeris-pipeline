@@ -10,6 +10,7 @@ contract.
 
 from __future__ import annotations
 
+from importlib import metadata
 from pathlib import Path
 from typing import Any, Dict
 
@@ -53,6 +54,15 @@ class PykepBackend(EphemerisBackend):
             pk = _pykep_module
         else:
             try:
+                # Avoid loading incompatible native extensions. PyKEP 3 uses
+                # utils/udpla instead of the legacy util/planet.spice API.
+                try:
+                    version = metadata.version("pykep")
+                except metadata.PackageNotFoundError:
+                    # Some conda installations have no distribution metadata.
+                    version = None
+                if version and version.split(".")[0] != "2":
+                    raise RuntimeError(f"PyKEP {version} lacks the required 2.x API")
                 import pykep as pk  # type: ignore[import-not-found]
             except ImportError as exc:
                 raise ImportError(
