@@ -10,6 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
 
@@ -27,7 +28,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
           # Per Coordinator spec: attempt pykep first; allow transparent fallback to Skyfield on CI.
-          pip install pykep || echo "pykep pip install unavailable on CI; Skyfield fallback active."
+          pip install "pykep>=2,<3" || echo "pykep pip install unavailable on CI; Skyfield fallback active."
 
       - name: Cache JPL DE440s SPICE kernel
         uses: actions/cache@v4
@@ -39,4 +40,4 @@ jobs:
         run: python scripts/download_kernels.py
 
       - name: Run gatekeeper, unit, and DE440s integration tests
-        run: pytest
+        run: python -X faulthandler -m pytest
